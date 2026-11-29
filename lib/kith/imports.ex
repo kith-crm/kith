@@ -27,9 +27,11 @@ defmodule Kith.Imports do
 
       with {:ok, import} <- create_import(scope.account.id, scope.user.id, attrs),
            {:ok, _crawl} <-
-             Oban.insert(
-               MonicaApiCrawlWorker.new(%{import_id: import.id}, scheduled_at: scheduled_at)
-             ),
+             %{import_id: import.id}
+             |> MonicaApiCrawlWorker.new()
+             # Passing scheduled_at to new/2 would mark the crawl as scheduled.
+             |> Ecto.Changeset.put_change(:scheduled_at, scheduled_at)
+             |> Oban.insert(),
            {:ok, _sweep} <- ImportApiKeySweepWorker.schedule(import.id, scheduled_at) do
         {:ok, import}
       end

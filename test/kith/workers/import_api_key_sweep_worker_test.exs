@@ -31,6 +31,7 @@ defmodule Kith.Workers.ImportApiKeySweepWorkerTest do
 
     args = %{"import_id" => import.id}
     assert [crawl] = all_enqueued(worker: MonicaApiCrawlWorker, args: args)
+    assert crawl.state == "available"
     assert [sweep] = all_enqueued(worker: ImportApiKeySweepWorker)
     assert sweep.args == args
     assert sweep.state == "scheduled"
