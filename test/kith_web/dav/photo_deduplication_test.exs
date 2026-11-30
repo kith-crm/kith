@@ -65,6 +65,29 @@ defmodule KithWeb.DAV.PhotoDeduplicationTest do
              get_resp_header(before, "etag")
   end
 
+  test "PUT preserves the selected crop when a client changes its JPEG metadata", ctx do
+    {source, _bytes} = AvatarFixtures.stored_photo(ctx.contact, suffix: ".jpg")
+    assert {:ok, selected} = Contacts.set_avatar(ctx.contact, source)
+    path = contact_path(ctx.contact)
+    before = authed_dav(ctx, "GET", path)
+    assert before.status == 200
+    card = String.replace(before.resp_body, "\r\n ", "")
+    [_, encoded] = Regex.run(~r/^PHOTO[^:]*:([^\r\n]+)/m, card)
+    <<0xFF, 0xD8, rest::binary>> = Base.decode64!(encoded)
+    # Insert a JPEG comment segment immediately after the start-of-image marker.
+    edited = <<0xFF, 0xD8, 0xFF, 0xFE, 0, 5, "DAV", rest::binary>>
+
+    assert authed_dav(ctx, "PUT", path, String.replace(card, encoded, Base.encode64(edited))).status ==
+             204
+
+    assert [stored] = Contacts.list_photos(ctx.contact.id)
+    assert stored.id == source.id
+    assert Contacts.get_contact!(ctx.account_id, ctx.contact.id).avatar == selected.avatar
+
+    assert get_resp_header(authed_dav(ctx, "GET", path), "etag") ==
+             get_resp_header(before, "etag")
+  end
+
   test "PUT of different source bytes creates another original", ctx do
     {source, _bytes} = AvatarFixtures.stored_photo(ctx.contact, suffix: ".jpg")
     bytes = AvatarFixtures.image_binary(suffix: ".jpg", color: [20, 40, 180])
