@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href={~p"/favicon.ico"} />
+    <link rel="icon" type="image/svg+xml" href={~p"/images/kith-favicon.svg"} />
     <meta name="csrf-token" content={get_csrf_token()} />
     <.live_title default="Kith">
       {assigns[:page_title]}
@@ -27,20 +27,24 @@
     </script>
     <script nonce={assigns[:csp_nonce]}>
       (() => {
-        const setTheme = (theme) => {
-          if (theme === "system") {
-            localStorage.removeItem("phx:theme");
-            document.documentElement.removeAttribute("data-theme");
-          } else {
-            localStorage.setItem("phx:theme", theme);
-            document.documentElement.setAttribute("data-theme", theme);
-          }
+        const system = window.matchMedia("(prefers-color-scheme: dark)");
+        const applyTheme = () => {
+          const choice = localStorage.getItem("phx:theme") || "system";
+          document.documentElement.dataset.themeChoice = choice;
+          document.documentElement.dataset.theme =
+            choice === "system" ? (system.matches ? "dark" : "light") : choice;
         };
-        if (!document.documentElement.hasAttribute("data-theme")) {
-          setTheme(localStorage.getItem("phx:theme") || "system");
-        }
-        window.addEventListener("storage", (e) => e.key === "phx:theme" && setTheme(e.newValue || "system"));
-        window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));
+        applyTheme();
+        system.addEventListener("change", applyTheme);
+        window.addEventListener("storage", (event) => {
+          if (event.key === "phx:theme" || event.key === null) applyTheme();
+        });
+        window.addEventListener("phx:set-theme", (event) => {
+          const choice = event.target.dataset.phxTheme;
+          if (choice === "system") localStorage.removeItem("phx:theme");
+          else localStorage.setItem("phx:theme", choice);
+          applyTheme();
+        });
       })();
     </script>
   </head>

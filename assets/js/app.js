@@ -59,7 +59,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
 
 // Show progress bar on live navigation and form submits
 // Amber-colored bar with 200ms delay to prevent flash on fast loads
-topbar.config({barColors: {0: "#d97706"}, shadowColor: "rgba(0, 0, 0, .1)"})
+topbar.config({barColors: {0: "#67987a"}, shadowColor: "rgba(0, 0, 0, .1)"})
 window.addEventListener("phx:page-loading-start", _info => topbar.show(200))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 

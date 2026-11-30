@@ -165,7 +165,7 @@ defmodule KithWeb.JournalLive.Index do
     >
       <div class="max-w-3xl mx-auto">
         <%!-- Header --%>
-        <div class="flex items-center justify-between mb-6">
+        <div class="page-heading flex flex-wrap items-center justify-between gap-4 mb-6">
           <h1 class="text-2xl font-bold text-[var(--color-text-primary)]">Journal</h1>
           <button
             :if={@can_edit}
@@ -181,6 +181,7 @@ defmodule KithWeb.JournalLive.Index do
           <div class="inline-flex max-w-full flex-wrap gap-1 rounded-[var(--radius-lg)] border border-[var(--color-border)] p-0.5 bg-[var(--color-surface-sunken)] sm:gap-0 sm:rounded-[var(--radius-full)]">
             <button
               phx-click="filter-mood"
+              aria-pressed={is_nil(@mood_filter)}
               phx-value-mood=""
               class={[
                 "min-h-11 whitespace-nowrap px-3.5 py-1 rounded-[var(--radius-full)] text-sm font-medium transition-all duration-200 cursor-pointer sm:min-h-0",
@@ -195,6 +196,7 @@ defmodule KithWeb.JournalLive.Index do
             <button
               :for={mood <- @moods}
               phx-click="filter-mood"
+              aria-pressed={@mood_filter == mood}
               phx-value-mood={mood}
               class={[
                 "min-h-11 whitespace-nowrap px-3.5 py-1 rounded-[var(--radius-full)] text-sm font-medium transition-all duration-200 cursor-pointer sm:min-h-0",
@@ -322,7 +324,7 @@ defmodule KithWeb.JournalLive.Index do
         <% end %>
 
         <%!-- Empty state --%>
-        <%= if @entries == [] and not @show_form do %>
+        <div :if={@entries == [] and not @show_form} class="paper-panel">
           <KithUI.empty_state
             icon="hero-book-open"
             title={
@@ -346,7 +348,7 @@ defmodule KithWeb.JournalLive.Index do
               </button>
             </:actions>
           </KithUI.empty_state>
-        <% end %>
+        </div>
 
         <%!-- Entries timeline --%>
         <%= if @entries != [] do %>
@@ -448,63 +450,49 @@ defmodule KithWeb.JournalLive.Index do
                       </div>
                     </.form>
                   <% else %>
-                    <%!-- Entry display --%>
-                    <div class="flex items-start gap-4">
-                      <%!-- Mood emoji --%>
-                      <div class="flex items-center justify-center size-12 rounded-[var(--radius-lg)] bg-[var(--color-surface-sunken)] shrink-0 text-2xl">
-                        {mood_emoji(entry.mood)}
+                    <article>
+                      <header class="flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-secondary)]">
+                        <time :if={entry.occurred_at} datetime={to_string(entry.occurred_at)}>
+                          {format_entry_date(entry.occurred_at)}
+                        </time>
+                        <span
+                          :if={entry.mood}
+                          class="ms-auto inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-sunken)] px-2.5 py-1"
+                        >
+                          {mood_emoji(entry.mood)} {mood_label(entry.mood)}
+                        </span>
+                        <span :if={entry.is_private} title="Private">
+                          <.icon name="hero-lock-closed" class="size-4" />
+                          <span class="sr-only">Private</span>
+                        </span>
+                      </header>
+                      <h3 :if={entry.title} class="card-heading mt-4 break-words">{entry.title}</h3>
+                      <%!-- Content --%>
+                      <div class="prose trix-content mt-3 leading-relaxed">
+                        {Kith.RichText.render(entry.content)}
                       </div>
 
-                      <div class="flex-1 min-w-0">
-                        <%!-- Title + private badge --%>
-                        <div class="flex items-center gap-2">
-                          <h3
-                            :if={entry.title}
-                            class="text-base font-semibold text-[var(--color-text-primary)] truncate"
-                          >
-                            {entry.title}
-                          </h3>
-                          <span
-                            :if={entry.mood}
-                            class="inline-flex items-center rounded-[var(--radius-full)] px-2 py-0.5 text-xs font-medium bg-[var(--color-surface-sunken)] text-[var(--color-text-secondary)]"
-                          >
-                            {mood_label(entry.mood)}
-                          </span>
-                          <.icon
-                            :if={entry.is_private}
-                            name="hero-lock-closed"
-                            class="size-4 text-[var(--color-warning)] shrink-0"
-                          />
-                        </div>
-
-                        <%!-- Content --%>
-                        <div class="mt-2 prose prose-sm max-w-none text-[var(--color-text-secondary)]">
-                          {Kith.RichText.render(entry.content)}
-                        </div>
-
-                        <%!-- Footer: date + actions --%>
-                        <div class="flex items-center justify-between mt-3 text-xs text-[var(--color-text-tertiary)]">
-                          <span>{format_entry_date(entry.occurred_at)}</span>
-                          <div :if={@can_edit} class="flex gap-2">
-                            <button
-                              phx-click="edit-entry"
-                              phx-value-id={entry.id}
-                              class="text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors cursor-pointer"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              phx-click="delete-entry"
-                              phx-value-id={entry.id}
-                              data-confirm="Delete this journal entry? This cannot be undone."
-                              class="text-[var(--color-error)] hover:text-[var(--color-error)] transition-colors cursor-pointer"
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </div>
+                      <div
+                        :if={@can_edit}
+                        class="flex justify-end gap-4 mt-4 pt-3 border-t border-[var(--color-border-subtle)] text-xs"
+                      >
+                        <button
+                          phx-click="edit-entry"
+                          phx-value-id={entry.id}
+                          class="text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          phx-click="delete-entry"
+                          phx-value-id={entry.id}
+                          data-confirm="Delete this journal entry? This cannot be undone."
+                          class="text-[var(--color-error)] hover:text-[var(--color-error)] transition-colors cursor-pointer"
+                        >
+                          Delete
+                        </button>
                       </div>
-                    </div>
+                    </article>
                   <% end %>
                 </div>
               </div>

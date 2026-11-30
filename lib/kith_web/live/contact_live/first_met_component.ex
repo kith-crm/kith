@@ -365,7 +365,7 @@ defmodule KithWeb.ContactLive.FirstMetComponent do
             <div class="flex gap-2 pt-2">
               <button
                 type="submit"
-                class="flex-1 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)] transition-colors"
+                class="flex-1 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-[var(--color-accent-foreground)] hover:bg-[var(--color-accent-hover)] transition-colors"
               >
                 Save
               </button>

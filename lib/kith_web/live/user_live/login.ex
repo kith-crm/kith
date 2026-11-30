@@ -8,7 +8,7 @@ defmodule KithWeb.UserLive.Login do
     ~H"""
     <Layouts.auth flash={@flash}>
       <div class="space-y-6">
-        <div class="text-center">
+        <div class="text-start">
           <h1 class="text-xl font-semibold text-[var(--color-text-primary)]">Log in</h1>
           <p class="mt-1 text-sm text-[var(--color-text-secondary)]">
             <%= if @current_scope do %>
@@ -28,15 +28,6 @@ defmodule KithWeb.UserLive.Login do
               <% end %>
             <% end %>
           </p>
-        </div>
-
-        <div>
-          <div :if={!Policy.password_login_enabled?()}>
-            <label for="passkey-email">Email (optional)</label>
-            <input id="passkey-email" type="email" autocomplete="username" />
-          </div>
-          <button id="passkey-login" type="button" phx-hook="PasskeyLogin">Sign in with passkey</button>
-          <p id="passkey-error" role="alert"></p>
         </div>
 
         <div :if={Policy.oidc_enabled?()}>
@@ -111,6 +102,21 @@ defmodule KithWeb.UserLive.Login do
             Log in <span aria-hidden="true">&rarr;</span>
           </UI.button>
         </.form>
+        <div>
+          <div :if={!Policy.password_login_enabled?()}>
+            <label class="block text-sm mb-1" for="passkey-email">Email (optional)</label>
+            <input class="passkey-email" id="passkey-email" type="email" autocomplete="username" />
+          </div>
+          <button id="passkey-login" type="button" phx-hook="PasskeyLogin" class="passkey-button">
+            <.icon name="hero-finger-print" class="size-5" /> Sign in with passkey
+          </button>
+          <p
+            class="mt-2 text-sm text-[var(--color-error)] empty:hidden"
+            id="passkey-error"
+            role="alert"
+          >
+          </p>
+        </div>
       </div>
     </Layouts.auth>
     """

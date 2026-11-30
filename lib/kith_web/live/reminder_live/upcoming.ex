@@ -109,7 +109,7 @@ defmodule KithWeb.ReminderLive.Upcoming do
       pending_duplicates_count={@pending_duplicates_count}
     >
       <div class="max-w-4xl mx-auto space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="page-heading flex flex-wrap items-center justify-between gap-4">
           <h1 class="text-2xl font-semibold text-[var(--color-text-primary)] tracking-tight">
             Upcoming Reminders
           </h1>
@@ -118,6 +118,7 @@ defmodule KithWeb.ReminderLive.Upcoming do
           <div class="inline-flex rounded-[var(--radius-full)] border border-[var(--color-border)] p-0.5 bg-[var(--color-surface-sunken)]">
             <button
               :for={w <- [30, 60, 90]}
+              aria-pressed={@window == w}
               phx-click="change-window"
               phx-value-window={w}
               class={[
@@ -133,7 +134,7 @@ defmodule KithWeb.ReminderLive.Upcoming do
           </div>
         </div>
 
-        <div :if={@reminders == []}>
+        <div :if={@reminders == []} class="paper-panel">
           <KithUI.empty_state
             icon="hero-bell-slash"
             title="No upcoming reminders"
@@ -142,14 +143,14 @@ defmodule KithWeb.ReminderLive.Upcoming do
         </div>
 
         <div :if={@reminders != []} class="space-y-6">
-          <div :for={{date, reminders_on_date} <- @grouped_reminders}>
-            <h2 class="text-xs font-medium uppercase tracking-wider text-[var(--color-text-tertiary)] mb-3">
+          <div :for={{date, reminders_on_date} <- @grouped_reminders} class="paper-panel p-4 sm:p-5">
+            <h2 class="card-heading mb-4">
               <.date_display date={date} format={:full} />
             </h2>
-            <div class="space-y-2">
+            <div class="divide-y divide-[var(--color-border-subtle)]">
               <div
                 :for={reminder <- reminders_on_date}
-                class="flex items-center justify-between p-4 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] hover:border-[var(--color-border-focus)]/30 transition-colors duration-150"
+                class="flex flex-wrap items-center justify-between gap-3 py-3"
               >
                 <div class="flex items-center gap-4">
                   <div class="flex items-center justify-center size-9 rounded-[var(--radius-lg)] bg-[var(--color-accent-subtle)]">
@@ -169,7 +170,7 @@ defmodule KithWeb.ReminderLive.Upcoming do
                   </div>
                 </div>
 
-                <div class="flex items-center gap-4">
+                <div class="flex flex-wrap items-center gap-3">
                   <span class="text-sm text-[var(--color-text-secondary)]">
                     <.date_display date={reminder.next_reminder_date} />
                   </span>

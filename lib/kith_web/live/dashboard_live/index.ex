@@ -76,9 +76,15 @@ defmodule KithWeb.DashboardLive.Index do
       pending_duplicates_count={@pending_duplicates_count}
     >
       <div class="space-y-6">
-        <h1 class="text-2xl font-semibold text-[var(--color-text-primary)] tracking-tight">
-          Dashboard
-        </h1>
+        <header class="page-heading flex flex-wrap items-center justify-between gap-3">
+          <h1>Dashboard</h1>
+          <UI.button
+            :if={authorized?(@current_scope.user, :create, :contact)}
+            navigate={~p"/contacts/new"}
+          >
+            <.icon name="hero-plus" class="size-4" /> New contact
+          </UI.button>
+        </header>
 
         <%!-- Immich needs_review banner --%>
         <%= if @immich_review_count > 0 and not @immich_dismissed do %>
@@ -109,8 +115,13 @@ defmodule KithWeb.DashboardLive.Index do
         <% end %>
 
         <%!-- Stats summary --%>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <KithUI.stat_card title="Total contacts" value={@contact_count} icon="hero-user-group" />
+        <div class="dashboard-stats grid grid-cols-2 xl:grid-cols-4">
+          <KithUI.stat_card
+            title="Total contacts"
+            href={~p"/contacts"}
+            value={@contact_count}
+            icon="hero-user-group"
+          />
           <KithUI.stat_card title="Total notes" value={@note_count} icon="hero-document-text" />
           <KithUI.stat_card
             title="Upcoming reminders"
@@ -121,7 +132,7 @@ defmodule KithWeb.DashboardLive.Index do
           <KithUI.stat_card title="Recent activity" value={length(@activity_feed)} icon="hero-clock" />
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-5">
           <%!-- Recent contacts --%>
           <UI.card>
             <:header>
@@ -141,7 +152,7 @@ defmodule KithWeb.DashboardLive.Index do
                 title="No contacts yet"
                 message="Your relationships start here. Add your first contact to get going."
               >
-                <:actions>
+                <:actions :if={authorized?(@current_scope.user, :create, :contact)}>
                   <UI.button size="sm" navigate={~p"/contacts/new"}>
                     Add contact
                   </UI.button>

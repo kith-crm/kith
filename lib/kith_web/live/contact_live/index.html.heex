@@ -37,7 +37,7 @@
 
     <%= if @live_action in [:index, :archived] do %>
       <%!-- Search and filters --%>
-      <div class="flex flex-col sm:flex-row gap-4">
+      <div class="directory-filter flex flex-col xl:flex-row gap-4">
         <div class="flex-1">
           <form id="contacts-search-form" phx-change="search" phx-submit="search">
             <div class="relative">
@@ -49,6 +49,7 @@
                 type="text"
                 name="search"
                 value={@search}
+                aria-label="Search contacts"
                 placeholder="Search contacts..."
                 phx-debounce="300"
                 class="w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] ps-10 pe-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-disabled)] focus:border-[var(--color-border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--color-border-focus)]/20 transition-colors duration-150"
@@ -59,6 +60,7 @@
 
         <div class="flex items-center gap-3 flex-wrap">
           <select
+            aria-label="Sort contacts"
             name="sort"
             phx-change="sort"
             class="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--color-border-focus)]/20"
@@ -111,10 +113,10 @@
                 phx-value-tag_ids={
                   toggle_tag_id(@selected_tag_ids, to_string(tag.id)) |> Jason.encode!()
                 }
-                class="hidden"
+                class="peer sr-only"
               />
               <span class={[
-                "inline-flex items-center rounded-[var(--radius-full)] px-2.5 py-1 text-xs font-medium transition-colors duration-150",
+                "peer-focus-visible:outline-2 inline-flex items-center rounded-[var(--radius-full)] px-2.5 py-1 text-xs font-medium transition-colors duration-150",
                 if(to_string(tag.id) in @selected_tag_ids,
                   do: "bg-[var(--color-accent)] text-[var(--color-accent-foreground)]",
                   else:
@@ -230,13 +232,14 @@
       <%!-- Contact table --%>
       <div class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] overflow-hidden">
         <table class="w-full text-sm">
-          <thead>
+          <thead class="bg-[var(--color-surface-sunken)]">
             <tr class="border-b border-[var(--color-border)]">
               <%= if can?(assigns, :update, :contact) do %>
                 <th class="w-10 px-4 py-3">
                   <input
                     type="checkbox"
                     class="size-4 rounded-[var(--radius-sm)] border border-[var(--color-border)] accent-[var(--color-accent)] cursor-pointer"
+                    aria-label="Select all contacts"
                     phx-click="select-all"
                     checked={
                       MapSet.size(@selected_ids) > 0 and
@@ -264,7 +267,7 @@
           <tbody>
             <%= if @contacts == [] do %>
               <tr>
-                <td colspan="7" class="py-16">
+                <td colspan="7">
                   <KithUI.empty_state
                     icon="hero-user-group"
                     title="No contacts found"
@@ -284,16 +287,14 @@
               </tr>
             <% end %>
             <%= for contact <- @contacts do %>
-              <tr class={[
-                "border-b border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-sunken)] transition-colors duration-150",
-                contact.is_archived && "opacity-60"
-              ]}>
+              <tr class="border-b border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-sunken)] transition-colors duration-150">
                 <%= if can?(assigns, :update, :contact) do %>
                   <td class="px-4 py-3">
                     <input
                       type="checkbox"
                       class="size-4 rounded-[var(--radius-sm)] border border-[var(--color-border)] accent-[var(--color-accent)] cursor-pointer"
                       checked={MapSet.member?(@selected_ids, contact.id)}
+                      aria-label={"Select #{contact.display_name}"}
                       phx-click="toggle-select"
                       phx-value-id={contact.id}
                     />
@@ -456,7 +457,7 @@
       <% else %>
         <div class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] overflow-hidden">
           <table class="w-full text-sm">
-            <thead>
+            <thead class="bg-[var(--color-surface-sunken)]">
               <tr class="border-b border-[var(--color-border)]">
                 <th class="px-4 py-3 text-start text-xs font-medium uppercase tracking-wider text-[var(--color-text-tertiary)]">
                   Name

@@ -24,7 +24,10 @@ defmodule KithWeb.ContactLive.SectionNav do
 
   def section_nav(assigns) do
     ~H"""
-    <nav class="flex flex-wrap items-center gap-1 border-b border-[var(--color-border)]">
+    <nav
+      aria-label="Contact collections"
+      class="border-b border-[var(--color-border)] pb-4 flex flex-wrap items-center gap-1"
+    >
       <.link
         :for={
           {label, icon, path, action} <- [
@@ -34,12 +37,13 @@ defmodule KithWeb.ContactLive.SectionNav do
             {"Trash", "hero-trash", ~p"/contacts/trash", :trash}
           ]
         }
+        aria-current={@active == action && "page"}
         patch={if @link_mode == :patch, do: path}
         navigate={if @link_mode == :navigate, do: path}
         class={[
-          "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 transition-colors sm:min-h-0",
+          "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 py-2 text-sm font-medium rounded-full transition-colors sm:min-h-0",
           if(@active == action,
-            do: "border-[var(--color-accent)] text-[var(--color-accent)]",
+            do: "bg-[var(--color-accent-subtle)] text-[var(--color-accent)]",
             else:
               "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border)]"
           )
