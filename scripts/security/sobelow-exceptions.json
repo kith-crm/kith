@@ -7,8 +7,7 @@
     "source_sha256": "c92acfd65dfcf655d41198b281d5dd07876230f542ec7170419276c62b61daae",
     "reason": "Only %Plug.Upload{} reaches read_upload; Plug owns the multipart temporary path. Forged JSON path maps return 422 before stat/read.",
     "evidence": "test/kith_web/controllers/api/contact_import_boundary_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 15,
@@ -18,8 +17,7 @@
     "source_sha256": "36261a297868cd74d6b78853287dd08b8fbd435085008d859590965d49333c65",
     "reason": "Decode is bounded to8192 bytes, rejects compressed/trailing ETF, uses [:safe,:used], and validates public-key shape. Stored DB data only; malformed credentials fail authentication.",
     "evidence": "test/kith/accounts/cose_key_test.exs; test/kith_web/controllers/webauthn_controller_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 13,
@@ -29,8 +27,7 @@
     "source_sha256": "e643dd8bfba083eeba091562bbf21fbc969c8336d4d6eff12ab805a975953bf8",
     "reason": "Both browser pipelines invoke KithWeb.Plugs.CSP which emits a nonce-bearing CSP; static scanner does not recognize the custom plug.",
     "evidence": "test/kith_web/plugs/csp_test.exs; test/kith_web/controllers/webauthn_controller_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 47,
@@ -40,8 +37,7 @@
     "source_sha256": "e643dd8bfba083eeba091562bbf21fbc969c8336d4d6eff12ab805a975953bf8",
     "reason": "Both browser pipelines invoke KithWeb.Plugs.CSP which emits a nonce-bearing CSP; static scanner does not recognize the custom plug.",
     "evidence": "test/kith_web/plugs/csp_test.exs; test/kith_web/controllers/webauthn_controller_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 41,
@@ -51,8 +47,7 @@
     "source_sha256": "17cefa6aa86258b61761bf44723198fbff7d47572efb34691d876fe7fd7c8e8d",
     "reason": "MIME is one of two literals; HTML is static and JSON encoded from constants plus integer retry duration. Request text never reaches the body.",
     "evidence": "test/kith_web/plugs/rate_limiter_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 43,
@@ -62,8 +57,7 @@
     "source_sha256": "17cefa6aa86258b61761bf44723198fbff7d47572efb34691d876fe7fd7c8e8d",
     "reason": "MIME is one of two literals; HTML is static and JSON encoded from constants plus integer retry duration. Request text never reaches the body.",
     "evidence": "test/kith_web/plugs/rate_limiter_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 69,
@@ -73,8 +67,7 @@
     "source_sha256": "10f6f3a2575e4fa8dc606810df06fd1c9ed4541384ee3de22d2ec5f946348ce2",
     "reason": "Path comes exclusively from consume_uploaded_entries Phoenix temporary-file metadata, not JSON or form path parameters.",
     "evidence": "lib/kith_web/live/settings_live/import.ex: consume_uploaded_entries boundary; test/kith_web/live/import_wizard_live_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 269,
@@ -84,8 +77,7 @@
     "source_sha256": "3ae4a96a1f060cb6aca085d055f65fbfddf63777a1f441ec887a0748da042065",
     "reason": "Path comes exclusively from consume_uploaded_entries Phoenix temporary-file metadata; upload extension/size checks precede this read.",
     "evidence": "test/kith_web/live/import_wizard_live_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 28,
@@ -95,8 +87,7 @@
     "source_sha256": "0a16cccca56f4eec394c96d964d0e80d08701f95b4ce6e4f9f75d25c4eb986ec",
     "reason": "Account/type authorization and Storage.validate_storage_key precede Local.read. Fixed extension MIME map treats HTML/SVG as octet-stream; nosniff; bytes read once, no exists/send_file reopen.",
     "evidence": "test/kith_web/controllers/uploads_controller_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 56,
@@ -106,8 +97,7 @@
     "source_sha256": "1e8393fe77f5eb37f59c36de1179141b40ee93590072221bb977f86434525414",
     "reason": "Paths are fixed filenames in a newly reserved random private directory. Logical key is metadata only; exclusive writes, directory0700/files0600. Application OS user is trusted; no shared predictable cache path.",
     "evidence": "test/kith/workers/export_cache_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 57,
@@ -117,8 +107,7 @@
     "source_sha256": "1e8393fe77f5eb37f59c36de1179141b40ee93590072221bb977f86434525414",
     "reason": "Paths are fixed filenames in a newly reserved random private directory. Logical key is metadata only; exclusive writes, directory0700/files0600. Application OS user is trusted; no shared predictable cache path.",
     "evidence": "test/kith/workers/export_cache_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 62,
@@ -128,8 +117,7 @@
     "source_sha256": "1e8393fe77f5eb37f59c36de1179141b40ee93590072221bb977f86434525414",
     "reason": "Paths are fixed filenames in a newly reserved random private directory. Logical key is metadata only; exclusive writes, directory0700/files0600. Application OS user is trusted; no shared predictable cache path.",
     "evidence": "test/kith/workers/export_cache_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 75,
@@ -139,8 +127,7 @@
     "source_sha256": "1e8393fe77f5eb37f59c36de1179141b40ee93590072221bb977f86434525414",
     "reason": "Paths are fixed filenames in a newly reserved random private directory. Logical key is metadata only; exclusive writes, directory0700/files0600. Application OS user is trusted; no shared predictable cache path.",
     "evidence": "test/kith/workers/export_cache_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 61,
@@ -150,8 +137,7 @@
     "source_sha256": "1e8393fe77f5eb37f59c36de1179141b40ee93590072221bb977f86434525414",
     "reason": "Paths are fixed filenames in a newly reserved random private directory. Logical key is metadata only; exclusive writes, directory0700/files0600. Application OS user is trusted; no shared predictable cache path.",
     "evidence": "test/kith/workers/export_cache_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 65,
@@ -161,8 +147,7 @@
     "source_sha256": "1e8393fe77f5eb37f59c36de1179141b40ee93590072221bb977f86434525414",
     "reason": "Paths are fixed filenames in a newly reserved random private directory. Logical key is metadata only; exclusive writes, directory0700/files0600. Application OS user is trusted; no shared predictable cache path.",
     "evidence": "test/kith/workers/export_cache_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 25,
@@ -172,8 +157,7 @@
     "source_sha256": "47589d0f02b36f6b294001fb8e1c8832ce380099a86ed958793247147ea948e1",
     "reason": "source_path is a server-owned Plug/Phoenix temporary upload path; destination S3 keys are separately validated. API upload helpers require %Plug.Upload{}, LiveViews consume_uploaded_entries.",
     "evidence": "lib/kith_web/controllers/api/photo_controller.ex; lib/kith_web/controllers/api/document_controller.ex; lib/kith_web/live/contact_live/documents_list_component.ex; test/kith/storage_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 18,
@@ -183,8 +167,7 @@
     "source_sha256": "8b6e76e3e620de2c3c58072fbd4064dd5cd300cc77c9bbaf2ed02bea280d844a",
     "reason": "Every destination/read/delete uses confined_path and key validation, rejects symlink components before operation; upload source is server-owned Plug/Phoenix temporary metadata. Root/ancestors and mutation are trusted to operator/application, not hostile local writers (documented API limitation).",
     "evidence": "test/kith/storage/local_test.exs; test/kith_web/controllers/uploads_controller_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 26,
@@ -194,8 +177,7 @@
     "source_sha256": "8b6e76e3e620de2c3c58072fbd4064dd5cd300cc77c9bbaf2ed02bea280d844a",
     "reason": "Every destination/read/delete uses confined_path and key validation, rejects symlink components before operation; upload source is server-owned Plug/Phoenix temporary metadata. Root/ancestors and mutation are trusted to operator/application, not hostile local writers (documented API limitation).",
     "evidence": "test/kith/storage/local_test.exs; test/kith_web/controllers/uploads_controller_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 28,
@@ -205,8 +187,7 @@
     "source_sha256": "8b6e76e3e620de2c3c58072fbd4064dd5cd300cc77c9bbaf2ed02bea280d844a",
     "reason": "Every destination/read/delete uses confined_path and key validation, rejects symlink components before operation; upload source is server-owned Plug/Phoenix temporary metadata. Root/ancestors and mutation are trusted to operator/application, not hostile local writers (documented API limitation).",
     "evidence": "test/kith/storage/local_test.exs; test/kith_web/controllers/uploads_controller_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 35,
@@ -216,8 +197,7 @@
     "source_sha256": "8b6e76e3e620de2c3c58072fbd4064dd5cd300cc77c9bbaf2ed02bea280d844a",
     "reason": "Every destination/read/delete uses confined_path and key validation, rejects symlink components before operation; upload source is server-owned Plug/Phoenix temporary metadata. Root/ancestors and mutation are trusted to operator/application, not hostile local writers (documented API limitation).",
     "evidence": "test/kith/storage/local_test.exs; test/kith_web/controllers/uploads_controller_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 41,
@@ -227,8 +207,7 @@
     "source_sha256": "8b6e76e3e620de2c3c58072fbd4064dd5cd300cc77c9bbaf2ed02bea280d844a",
     "reason": "Every destination/read/delete uses confined_path and key validation, rejects symlink components before operation; upload source is server-owned Plug/Phoenix temporary metadata. Root/ancestors and mutation are trusted to operator/application, not hostile local writers (documented API limitation).",
     "evidence": "test/kith/storage/local_test.exs; test/kith_web/controllers/uploads_controller_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 757,
@@ -238,8 +217,7 @@
     "source_sha256": "2996e9656fcae3b09010a9055243c1f48544687c94414cf33257094991d2a0e7",
     "reason": "The query is a static SQL literal; account_id is bound as $1 via Repo.query(query,[account_id]). No user text interpolation.",
     "evidence": "test/kith/duplicate_detection_test.exs; test/kith/duplicate_merge_scenarios_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 811,
@@ -249,8 +227,7 @@
     "source_sha256": "bb521dfe1e946234ecd638c22630202a411d4c283d6d7763cd4bffaf4d76669f",
     "reason": "Serialized vCard with one of two fixed text/vcard MIME literals and nosniff, never HTML or an arbitrary requested content type.",
     "evidence": "test/kith_web/dav/address_object_test.exs; test/kith_web/dav/access_control_test.exs; test/kith_web/dav/report_test.exs (version-specific validators and tag synchronization)",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 818,
@@ -260,8 +237,7 @@
     "source_sha256": "bb521dfe1e946234ecd638c22630202a411d4c283d6d7763cd4bffaf4d76669f",
     "reason": "Serialized vCard with one of two fixed text/vcard MIME literals and nosniff, never HTML or an arbitrary requested content type.",
     "evidence": "test/kith_web/dav/address_object_test.exs; test/kith_web/dav/access_control_test.exs; test/kith_web/dav/report_test.exs (version-specific validators and tag synchronization)",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 11,
@@ -271,8 +247,7 @@
     "source_sha256": "032740f4897234d265a194fd67d8b0368c3cfe7da11f694ff1fff539b244f56f",
     "reason": "Path is operator-owned *_FILE environment configuration for mounted secrets, not request input. Operator configuration is a trusted boundary.",
     "evidence": "test/kith/config_helpers_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 26,
@@ -282,8 +257,7 @@
     "source_sha256": "0a16cccca56f4eec394c96d964d0e80d08701f95b4ce6e4f9f75d25c4eb986ec",
     "reason": "Account/type authorization and Storage.validate_storage_key precede Local.read. Fixed extension MIME map treats HTML/SVG as octet-stream; nosniff; bytes read once, no exists/send_file reopen.",
     "evidence": "test/kith_web/controllers/uploads_controller_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 1269,
@@ -294,7 +268,6 @@
     "reason": "Owned XMLBuilder output only: text, hrefs, descriptions, validators and tokens are XML-escaped; vCards use CDATA with terminators split. Element names are fixed literals or local names from namespace-aware XML parsing. Fixed application/xml MIME; parsed malicious-content tests create no script elements.",
     "evidence": "test/kith/dav/xml_builder_test.exs; test/kith_web/dav/address_object_test.exs; test/kith_web/dav/report_test.exs (version-specific validators and tag synchronization)",
     "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29",
     "reviewed_sources": [
       {
         "file": "lib/kith/dav/xml_builder.ex",
@@ -319,7 +292,6 @@
     "reason": "All output passes HtmlSanitizeEx.Scrubber with the narrow Note.Scrubber tag/URL allowlist immediately before HTML.raw. No unsanitized fallback exists; legacy rows are sanitized again on rendering. Note.render_body only escapes literal angle brackets before calling the same scrubber; its tag and URL allowlist is unchanged. Escaped imports stay text and are never decoded into executable markup.",
     "evidence": "test/kith/rich_text_test.exs; test/kith/contacts/note_test.exs; test/kith_web/live/rich_text_security_test.exs; test/playwright/regressions.spec.ts (shipped editor and legacy multiline); test/playwright/contact-notes.spec.ts",
     "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29",
     "reviewed_sources": [
       {
         "file": "lib/kith/contacts/note.ex",
@@ -340,7 +312,6 @@
     "reason": "Owned XMLBuilder output only: text, hrefs, descriptions, validators and tokens are XML-escaped; vCards use CDATA with terminators split. Element names are fixed literals or local names from namespace-aware XML parsing. Fixed application/xml MIME; parsed malicious-content tests create no script elements.",
     "evidence": "test/kith/dav/xml_builder_test.exs; test/kith_web/dav/address_object_test.exs; test/kith_web/dav/propfind_test.exs",
     "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29",
     "reviewed_sources": [
       {
         "file": "lib/kith/dav/xml_builder.ex",
@@ -365,7 +336,6 @@
     "reason": "Owned XMLBuilder output only: text, hrefs, descriptions, validators and tokens are XML-escaped; vCards use CDATA with terminators split. Element names are fixed literals or local names from namespace-aware XML parsing. Fixed application/xml MIME; parsed malicious-content tests create no script elements.",
     "evidence": "test/kith/dav/xml_builder_test.exs; test/kith_web/dav/address_object_test.exs; test/kith_web/dav/propfind_test.exs; test/kith_web/dav/report_test.exs (version-specific validators and tag synchronization)",
     "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29",
     "reviewed_sources": [
       {
         "file": "lib/kith/dav/xml_builder.ex",
@@ -389,8 +359,7 @@
     "source_sha256": "17cefa6aa86258b61761bf44723198fbff7d47572efb34691d876fe7fd7c8e8d",
     "reason": "MIME is one of two literals; HTML is static and JSON encoded from constants plus integer retry duration. Request text never reaches the body.",
     "evidence": "test/kith_web/plugs/rate_limiter_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 53,
@@ -400,8 +369,7 @@
     "source_sha256": "17cefa6aa86258b61761bf44723198fbff7d47572efb34691d876fe7fd7c8e8d",
     "reason": "MIME is one of two literals; HTML is static and JSON encoded from constants plus integer retry duration. Request text never reaches the body.",
     "evidence": "test/kith_web/plugs/rate_limiter_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 39,
@@ -411,8 +379,7 @@
     "source_sha256": "3386fd28a239d79f952f1503506dda5ec4430fdc85fac81fdfc23c21e05bb38b",
     "reason": "Path is supplied by Phoenix consume_uploaded_entries metadata for a validated upload; the caller does not accept a client filesystem path.",
     "evidence": "test/kith_web/live/contact_live/upload_filename_test.exs; test/kith_web/live/contact_live/avatar_crop_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   },
   {
     "line": 55,
@@ -422,7 +389,6 @@
     "source_sha256": "5fea4cefcfea5af26550271ec3bad46ea885cdc3573fd29587f81a88c3d2f6e2",
     "reason": "The upload is pattern matched as %Plug.Upload{} from Plug multipart parsing; Plug creates and owns its temporary path, and JSON path maps do not match this clause.",
     "evidence": "test/kith_web/controllers/api/photo_controller_test.exs",
-    "owner": "kith-crm maintainers",
-    "review_by": "2026-11-29"
+    "owner": "kith-crm maintainers"
   }
 ]
