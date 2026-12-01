@@ -32,7 +32,7 @@ mix quality
 
 `mix ci.audit` runs Hex, root npm, assets npm and the reviewed Sobelow check. It clears inherited Hex ignore variables, runs every check even after a failure and exits unsuccessfully if any check fails. Output goes directly to the terminal and CI logs. No CVE/retirement exceptions, inherited suppression, incompatible overrides or weakened failure handling are permitted. The optional dependency graph check verifies installed constraints and runtime floors.
 
-`mix quality` includes compilation, formatting, strict Credo, the source-bound Sobelow gate and Dialyzer for local pre-commit checks. CI runs Sobelow once through `mix ci.audit`. Keep `scripts/security/sobelow-exceptions.json`: each reviewed exception is tied to exact source and an expiry; changed, expired, stale or unreviewed findings fail closed. Sobelow diagnostics remain under ignored `tmp/` paths.
+`mix quality` includes compilation, formatting, strict Credo, the source-bound Sobelow gate and Dialyzer for local pre-commit checks. CI runs Sobelow once through `mix ci.audit`. Each reviewed exception in `scripts/security/sobelow-exceptions.json` is tied to the exact source. CI fails when reviewed source changes, an exception becomes stale, or a finding has no matching exception. Sobelow diagnostics remain under ignored `tmp/` paths.
 
 The production smoke checks require Docker with a running daemon, Python 3, the installed root Node dependencies and Playwright Chromium (`npx playwright install chromium`), and a prebuilt production image tagged `kith:review`. They consume the image without building it. Run them from the repository root:
 
