@@ -19,7 +19,7 @@ defmodule Kith.Contacts.PhotoDeduplication do
     with true <- supported?(bytes),
          {:ok, source} <- Image.new_from_buffer(bytes),
          {width, height, _} <- Image.shape(source),
-         true <- width > 0 and height > 0 and width * height <= @max_pixels,
+         true <- width * height <= @max_pixels,
          false <- multi_page?(source),
          {:ok, thumb} <-
            Operation.thumbnail_buffer(bytes, @size, height: @size, size: :VIPS_SIZE_FORCE),
