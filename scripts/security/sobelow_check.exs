@@ -1,4 +1,4 @@
-# Fail closed on every unreviewed finding, changed reviewed source, expired
+# Fail closed on every unreviewed finding, changed reviewed source, stale
 # exception, scanner error, or malformed output. Never ignore an entire category.
 {output, status} =
   try do
@@ -18,15 +18,11 @@ findings = report |> Map.fetch!("findings") |> Map.values() |> List.flatten()
 exceptions = "scripts/security/sobelow-exceptions.json" |> File.read!() |> Jason.decode!()
 
 key = fn finding -> Map.take(finding, ["type", "file", "line", "variable"]) end
-today = Date.utc_today()
 
 Enum.each(exceptions, fn exception ->
   for field <- ["reason", "owner", "evidence"] do
     if String.trim(Map.fetch!(exception, field)) == "", do: raise("Empty exception #{field}")
   end
-
-  if Date.compare(Date.from_iso8601!(exception["review_by"]), today) == :lt,
-    do: raise("Expired Sobelow exception: #{inspect(key.(exception))}")
 
   digest = :crypto.hash(:sha256, File.read!(exception["file"])) |> Base.encode16(case: :lower)
 

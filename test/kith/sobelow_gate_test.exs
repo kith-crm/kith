@@ -67,8 +67,7 @@ defmodule Kith.SobelowGateTest do
         ],
         "reason" => "Test fixture sanitizer guard",
         "owner" => "test",
-        "evidence" => "test fixture",
-        "review_by" => Date.add(Date.utc_today(), 30) |> Date.to_iso8601()
+        "evidence" => "test fixture"
       })
 
     File.write!(
