@@ -34,6 +34,7 @@ defmodule Kith.Contacts do
     Note,
     PhoneFormatter,
     Photo,
+    PhotoDeduplication,
     Relationship,
     RelationshipType,
     Tag
@@ -910,6 +911,13 @@ defmodule Kith.Contacts do
     Photo |> scope_to_account(account_id) |> Repo.get!(id)
   end
 
+  @doc "Previews visual duplicate photo rows as {duplicate_id, survivor_id} pairs."
+  def preview_photo_deduplication(%Contact{} = contact), do: PhotoDeduplication.preview(contact)
+
+  @doc "Consolidates the previewed pairs if they still match the current gallery."
+  def apply_photo_deduplication(%Contact{} = contact, proposal),
+    do: PhotoDeduplication.apply_preview(contact, proposal)
+
   @doc "Stores source bytes or reuses the matching original for this contact."
   def store_photo(%Contact{} = contact, bytes, attrs, opts \\ []) when is_binary(bytes) do
     hash = Avatar.hash(bytes)
@@ -943,7 +951,10 @@ defmodule Kith.Contacts do
 
     case Repo.get_by(originals, content_hash: hash) do
       nil ->
-        find_legacy_original_photo(originals, bytes, hash)
+        case find_legacy_original_photo(originals, bytes, hash) do
+          {:ok, nil} -> {:ok, find_visual_original_photo(originals, bytes)}
+          result -> result
+        end
 
       photo ->
         {:ok, photo}
@@ -973,6 +984,17 @@ defmodule Kith.Contacts do
           {:halt, error}
       end
     end)
+  end
+
+  defp find_visual_original_photo(originals, bytes) do
+    with fingerprint when not is_nil(fingerprint) <- PhotoDeduplication.fingerprint(bytes) do
+      originals
+      |> order_by([p], asc: p.id)
+      |> Repo.all()
+      |> Enum.find(fn photo ->
+        PhotoDeduplication.matches?(fingerprint, PhotoDeduplication.stored_fingerprint(photo))
+      end)
+    end
   end
 
   defp insert_original_photo!(contact, bytes, attrs, hash, opts) do

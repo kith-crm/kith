@@ -1,7 +1,7 @@
 defmodule Kith.Contacts.Avatar do
   @moduledoc "Creates cached avatar renditions while retaining original timeline photos."
   import Ecto.Query
-  alias Kith.Contacts.{AvatarAsset, AvatarProcessor, Contact, Photo}
+  alias Kith.Contacts.{AvatarAsset, AvatarProcessor, Contact, Photo, PhotoDeduplication}
   alias Kith.DAV.Store
   alias Kith.{Repo, Storage}
   require Logger
@@ -167,12 +167,20 @@ defmodule Kith.Contacts.Avatar do
   def current_bytes?(%{avatar: nil}, _binary), do: false
 
   def current_bytes?(contact, binary) do
-    from(a in AvatarAsset,
-      where:
-        a.account_id == ^contact.account_id and a.storage_key == ^contact.avatar and
-          a.content_hash == ^hash(binary)
-    )
-    |> Repo.exists?()
+    case Repo.get_by(AvatarAsset, account_id: contact.account_id, storage_key: contact.avatar) do
+      nil -> false
+      asset -> asset.content_hash == hash(binary) or visually_matches_rendition?(asset, binary)
+    end
+  end
+
+  defp visually_matches_rendition?(asset, binary) do
+    with fingerprint when not is_nil(fingerprint) <- PhotoDeduplication.fingerprint(binary),
+         {:ok, stored} <- Storage.read(asset.storage_key),
+         true <- hash(stored) == asset.content_hash do
+      PhotoDeduplication.matches?(fingerprint, PhotoDeduplication.fingerprint(stored))
+    else
+      _ -> false
+    end
   end
 
   @doc false

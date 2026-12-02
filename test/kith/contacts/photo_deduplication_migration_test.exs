@@ -16,6 +16,7 @@ defmodule Kith.Contacts.PhotoDeduplicationMigrationTest do
 
   @moduletag :tmp_dir
   @version 20_261_128_000_000
+  @visual_version 20_261_130_000_000
 
   setup %{tmp_dir: root} do
     on_exit(fn -> File.rm_rf!(root) end)
@@ -49,6 +50,63 @@ defmodule Kith.Contacts.PhotoDeduplicationMigrationTest do
     # Keep the pool alive for the cleanup callback after the test process exits.
     Process.unlink(repo)
     %{account_id: account_id}
+  end
+
+  test "a database that ran the byte-hash migration applies the visual migration once", %{
+    account_id: account_id
+  } do
+    contact = contact_fixture(account_id)
+    {first, original} = AvatarFixtures.stored_photo(contact, suffix: ".jpg")
+    <<255, 216, rest::binary>> = original
+    copy = <<255, 216, 255, 254, 0, 6, "copy", rest::binary>>
+    selected = store_photo(contact, copy)
+    {:ok, %{avatar: avatar}} = Contacts.set_avatar(contact, selected)
+
+    assert :ok = migrate()
+    assert length(Contacts.list_photos(contact.id)) == 2
+
+    mark_legacy_identities_migration_applied()
+    assert visual_migrate() == [@visual_version]
+    assert visual_migrate() == []
+
+    assert [%{id: survivor, avatar_storage_key: ^avatar}] = Contacts.list_photos(contact.id)
+    assert survivor == selected.id
+    assert {:ok, ^original} = Storage.read(first.storage_key)
+  end
+
+  test "the visual migration retries unreadable storage after committing earlier galleries", %{
+    account_id: account_id
+  } do
+    first = contact_fixture(account_id)
+    second = contact_fixture(account_id)
+    {first_survivor, original} = AvatarFixtures.stored_photo(first, suffix: ".jpg")
+    {second_survivor, ^original} = AvatarFixtures.stored_photo(second, suffix: ".jpg")
+    <<255, 216, rest::binary>> = original
+    copy = <<255, 216, 255, 254, 0, 6, "copy", rest::binary>>
+    store_photo(first, copy)
+    second_duplicate = store_photo(second, copy)
+
+    assert :ok = migrate()
+    mark_legacy_identities_migration_applied()
+
+    key = second_duplicate.storage_key
+    path = Local.full_path(key)
+    File.rm!(path)
+    File.ln_s!("missing-target", path)
+
+    assert_raise RuntimeError,
+                 ~r/Could not read original for visual deduplication/,
+                 &visual_migrate/0
+
+    assert [%{id: id}] = Contacts.list_photos(first.id)
+    assert id == first_survivor.id
+    assert length(Contacts.list_photos(second.id)) == 2
+
+    File.rm!(path)
+    assert {:ok, ^key} = Storage.upload_binary(copy, key)
+    assert visual_migrate() == [@visual_version]
+    assert [%{id: id}] = Contacts.list_photos(second.id)
+    assert id == second_survivor.id
   end
 
   test "the release migrator consolidates duplicates among distinct photos", %{
@@ -215,6 +273,19 @@ defmodule Kith.Contacts.PhotoDeduplicationMigrationTest do
   end
 
   def after_scan(_event, _measurements, _metadata, _context), do: :ok
+
+  defp visual_migrate do
+    Ecto.Migrator.run(Repo, "priv/repo/data_migrations", :up, to: @visual_version, log: false)
+  end
+
+  defp mark_legacy_identities_migration_applied do
+    Repo.query!(
+      "INSERT INTO photo_dedup_test_migrations (version, inserted_at) VALUES ($1, now())",
+      [
+        20_261_127_000_001
+      ]
+    )
+  end
 
   defp migrate do
     Ecto.Migrator.up(Repo, @version, DeduplicateContactPhotos, log: false)

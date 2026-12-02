@@ -147,15 +147,36 @@ See `.env.example` for the full list. Key variables:
 
 ### Deduplicating existing contact photos
 
-The release migration consolidates gallery rows for byte-identical originals on
-the same contact. It keeps the selected avatar's row when present and preserves
-stored files. Back up the database before upgrading because a migration rollback
-cannot restore the removed rows.
+The release runs two data migrations for existing galleries. Version
+`20261128000000` consolidates byte-identical originals. Version
+`20261130000000` consolidates supported JPEG and PNG originals whose normalized
+thumbnails match on the same contact. Each migration keeps the selected
+avatar's row when present and preserves stored files. Back up the database
+before upgrading because a migration rollback cannot restore the removed rows.
 
 The migration process needs read access to the same storage as the app. The
 production Compose file mounts the uploads volume read-only for this process.
 For S3, set `STORAGE_BACKEND=s3` and configure the bucket and credentials for
 the release.
+
+For a follow-up check on a single gallery, use a remote IEx session to preview
+any remaining matches:
+
+```elixir
+contact = Kith.Contacts.get_contact!(account_id, contact_id)
+{:ok, pairs} = Kith.Contacts.preview_photo_deduplication(contact)
+```
+
+Each pair is `{duplicate_photo_id, survivor_photo_id}`. After reviewing the
+pairs, apply them from the same session:
+
+```elixir
+Kith.Contacts.apply_photo_deduplication(contact, pairs)
+```
+
+The command recalculates the pairs and returns `{:error, :stale_preview}` if
+they changed. It keeps the selected avatar when present, updates import
+references, and leaves the original files in storage.
 
 ### Retiring legacy social login
 
