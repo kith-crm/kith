@@ -122,7 +122,10 @@ defmodule KithWeb.SettingsLive.SettingsLayout do
           </optgroup>
         </select>
       </div>
-      <nav aria-label="Settings sections" class="hidden md:block w-56 shrink-0 space-y-6">
+      <nav
+        aria-label="Settings sections"
+        class="settings-index hidden md:block w-44 xl:w-52 shrink-0 space-y-6"
+      >
         <div :for={group <- @groups}>
           <h2 class="px-3 mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-tertiary)]">
             {group.label}

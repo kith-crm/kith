@@ -45,30 +45,30 @@ defmodule KithWeb.Layouts do
     >
       <%!-- Desktop sidebar --%>
       <aside
-        class="hidden md:flex flex-col border-e border-[var(--color-border-subtle)] bg-[var(--color-surface-sunken)] transition-all duration-200 ease-[var(--ease-snappy)]"
-        x-bind:class="sidebarOpen ? 'w-60' : 'w-[60px]'"
+        class="workspace-rail hidden md:flex shrink-0 flex-col transition-all duration-200 ease-[var(--ease-snappy)]"
+        x-bind:class="sidebarOpen ? 'w-60' : 'w-[64px]'"
       >
         <%!-- Logo & collapse toggle --%>
-        <div class="flex items-center justify-between p-4 h-14">
+        <div class="flex items-center justify-between gap-2 px-4 h-20 shrink-0">
           <a
             href="/"
-            class="text-lg font-semibold text-[var(--color-text-primary)] tracking-tight"
+            class="wordmark"
             x-show="sidebarOpen"
             x-transition
           >
-            Kith
+            <span class="sr-only">Kith</span>
           </a>
           <button
             x-on:click="toggle()"
             class="rounded-[var(--radius-md)] p-1.5 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)] transition-colors duration-150 cursor-pointer"
             aria-label="Toggle sidebar"
           >
-            <.icon name="hero-bars-3" class="size-5" />
+            <.icon name="hero-bars-3-bottom-left" class="size-5" />
           </button>
         </div>
 
         <%!-- Navigation links --%>
-        <nav class="flex-1 py-3 px-2 space-y-0.5">
+        <nav aria-label="Workspace" class="flex-1 min-h-0 overflow-y-auto py-3 px-3 space-y-1">
           <.sidebar_link
             path={~p"/dashboard"}
             current_path={@current_path}
@@ -115,26 +115,14 @@ defmodule KithWeb.Layouts do
           />
         </nav>
 
-        <%!-- Cmd+K hint --%>
-        <div class="px-3 pb-2" x-show="sidebarOpen" x-transition>
-          <button
-            class="flex items-center gap-2 w-full rounded-[var(--radius-md)] px-3 py-2 text-sm text-[var(--color-text-tertiary)] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] hover:border-[var(--color-border)] transition-colors duration-150 cursor-pointer"
-            phx-click={JS.dispatch("kith:open-command-palette")}
-          >
-            <.icon name="hero-magnifying-glass" class="size-4" />
-            <span class="flex-1 text-start">Search...</span>
-            <kbd class="text-[10px] font-mono text-[var(--color-text-disabled)] border border-[var(--color-border)] rounded px-1 py-0.5">
-              ⌘K
-            </kbd>
-          </button>
-        </div>
-
         <%!-- User footer --%>
         <%= if @current_scope && @current_scope.user do %>
-          <div class="border-t border-[var(--color-border-subtle)] p-2" x-data="userMenu">
+          <div class="relative border-t border-[var(--color-border-subtle)] p-2" x-data="userMenu">
             <button
               class="flex items-center gap-2 w-full rounded-[var(--radius-md)] p-2 hover:bg-[var(--color-surface-elevated)] transition-colors duration-150 cursor-pointer"
               x-on:click="toggle"
+              aria-label={@current_scope.user.email}
+              x-bind:aria-expanded="userMenu"
             >
               <div class="size-8 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-foreground)] flex items-center justify-center text-xs font-semibold shrink-0">
                 {user_initials(@current_scope.user)}
@@ -156,7 +144,7 @@ defmodule KithWeb.Layouts do
               x-transition:leave="transition ease-in duration-150"
               x-transition:leave-start="opacity-100 scale-100"
               x-transition:leave-end="opacity-0 scale-95"
-              class="mt-1 py-1 rounded-[var(--radius-lg)] bg-[var(--color-surface-overlay)] border border-[var(--color-border)] shadow-[var(--shadow-dropdown)]"
+              class="absolute z-40 start-2 bottom-full min-w-44 py-1 rounded-[var(--radius-lg)] bg-[var(--color-surface-overlay)] border border-[var(--color-border)] shadow-[var(--shadow-dropdown)]"
               style="display: none;"
             >
               <.link
@@ -181,17 +169,25 @@ defmodule KithWeb.Layouts do
 
       <%!-- Main content --%>
       <div class="flex-1 flex flex-col overflow-hidden">
-        <%!-- Mobile top bar --%>
-        <header class="md:hidden flex items-center justify-between px-4 h-14 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-sunken)]">
-          <a href="/" class="text-lg font-semibold text-[var(--color-text-primary)] tracking-tight">
-            Kith
-          </a>
+        <header class="workspace-bar flex shrink-0 items-center justify-between gap-4 px-4 lg:px-9">
+          <a href="/" class="wordmark md:hidden"><span class="sr-only">Kith</span></a>
+          <button
+            type="button"
+            aria-label="Search workspace"
+            phx-click={JS.dispatch("kith:open-command-palette")}
+            class="workspace-search flex items-center gap-3 max-md:ms-auto"
+          >
+            <.icon name="hero-magnifying-glass" class="size-4 shrink-0" />
+            <span class="hidden md:block">Search workspace</span>
+            <kbd class="hidden md:block ms-auto font-mono text-xs">⌘ K</kbd>
+          </button>
+          <div class="hidden md:block"><.theme_toggle /></div>
           <%= if @current_scope && @current_scope.user do %>
             <.link
               href={~p"/users/log-out"}
               method="delete"
               aria-label="Log out"
-              class="rounded-[var(--radius-md)] p-2 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)] transition-colors"
+              class="md:hidden rounded-[var(--radius-md)] p-2 text-[var(--color-text-secondary)]"
             >
               <.icon name="hero-arrow-right-on-rectangle" class="size-5" />
             </.link>
@@ -199,8 +195,8 @@ defmodule KithWeb.Layouts do
         </header>
 
         <%!-- Page content --%>
-        <main class="flex-1 overflow-y-auto">
-          <div class="max-w-6xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        <main class="workspace-main flex-1 overflow-y-auto">
+          <div class="max-w-7xl mx-auto px-4 py-5 sm:p-7 lg:p-9">
             <.flash_group flash={@flash} />
             <KithUI.command_palette />
             {render_slot(@inner_block)}
@@ -316,24 +312,26 @@ defmodule KithWeb.Layouts do
 
   def auth(assigns) do
     ~H"""
-    <div class="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-[var(--color-surface)]">
-      <%!-- Logo --%>
-      <a href="/" class="mb-8">
-        <span class="text-2xl font-semibold text-[var(--color-text-primary)] tracking-tight">
-          Kith
-        </span>
-      </a>
-
-      <%!-- Flash messages --%>
-      <div class="w-full max-w-md mb-4">
-        <.flash_group flash={@flash} />
+    <main class="auth-spread">
+      <div class="auth-cover">
+        <a href="/" class="wordmark"><span class="sr-only">Kith</span></a>
+        <div class="correspondence" aria-hidden="true">
+          <div class="letter-envelope"></div>
+          <div class="address-card">
+            <span class="index-letter">J</span>
+            <span class="card-name">Jane Doe</span>
+            <span class="handwritten-note">Coffee with Jane on Friday.</span>
+          </div>
+        </div>
+        <p>Your personal<br />address book.</p>
       </div>
-
-      <%!-- Auth card --%>
-      <div class="w-full max-w-md rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] shadow-[var(--shadow-card)] p-8">
-        {render_slot(@inner_block)}
-      </div>
-    </div>
+      <section class="auth-page">
+        <div class="auth-form">
+          <.flash_group flash={@flash} />
+          {render_slot(@inner_block)}
+        </div>
+      </section>
+    </main>
     """
   end
 
@@ -356,10 +354,11 @@ defmodule KithWeb.Layouts do
     <.link
       navigate={@path}
       aria-current={@active && "page"}
+      title={@label}
       class={[
-        "flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium transition-colors duration-150",
+        "flex items-center gap-3 min-h-11 rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium transition-colors duration-150",
         @active &&
-          "bg-[var(--color-surface-elevated)] text-[var(--color-accent)] border-s-2 border-[var(--color-accent)]",
+          "bg-[var(--color-surface-elevated)] text-[var(--color-accent)]",
         !@active &&
           "text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)]"
       ]}
@@ -487,7 +486,7 @@ defmodule KithWeb.Layouts do
   def theme_toggle(assigns) do
     ~H"""
     <div class="relative flex flex-row items-center border border-[var(--color-border)] bg-[var(--color-surface-sunken)] rounded-[var(--radius-full)] p-0.5">
-      <div class="absolute w-1/3 h-[calc(100%-4px)] rounded-[var(--radius-full)] bg-[var(--color-surface-elevated)] shadow-sm start-0.5 [[data-theme=light]_&]:start-[calc(33.33%)] [[data-theme=dark]_&]:start-[calc(66.66%-2px)] transition-[inset-inline-start] duration-200" />
+      <div class="theme-indicator absolute w-1/3 h-[calc(100%-4px)] rounded-[var(--radius-full)] bg-[var(--color-surface-elevated)] shadow-sm start-0.5 [[data-theme-choice=light]_&]:start-[calc(33.33%)] [[data-theme-choice=dark]_&]:start-[calc(66.66%-2px)] transition-[inset-inline-start] duration-200" />
 
       <button
         class="relative flex p-1.5 cursor-pointer w-1/3 justify-center z-10"

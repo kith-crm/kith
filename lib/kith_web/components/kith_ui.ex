@@ -23,10 +23,8 @@ defmodule KithWeb.KithUI do
   # ==========================================================================
 
   @avatar_colors ~w(
-    bg-red-500 bg-orange-500 bg-amber-500 bg-yellow-500 bg-lime-500
-    bg-green-500 bg-emerald-500 bg-teal-500 bg-cyan-500 bg-sky-500
-    bg-blue-500 bg-indigo-500 bg-violet-500 bg-purple-500 bg-fuchsia-500
-    bg-pink-500 bg-rose-500
+    bg-[#556a58] bg-[#916149] bg-[#70627d] bg-[#4a6d73]
+    bg-[#815568] bg-[#596982] bg-[#78683e] bg-[#4d7261]
   )
 
   @doc false
@@ -325,7 +323,7 @@ defmodule KithWeb.KithUI do
     <div
       id={@id}
       class={[
-        "rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-5",
+        "stat-card rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-5",
         @href &&
           "hover:border-[var(--color-accent)]/30 hover:shadow-[var(--shadow-card)] transition-all duration-200 cursor-pointer",
         @class
@@ -357,10 +355,10 @@ defmodule KithWeb.KithUI do
     ~H"""
     <div class="flex items-start justify-between">
       <div>
-        <p class="text-xs font-medium uppercase tracking-wider text-[var(--color-text-tertiary)]">
+        <p class="text-sm text-[var(--color-text-secondary)]">
           {@title}
         </p>
-        <p class="mt-2 text-2xl font-semibold text-[var(--color-text-primary)] tracking-tight">
+        <p class="stat-value mt-2 text-[var(--color-text-primary)]">
           {@value}
         </p>
         <p :if={@change} class={["mt-1 text-xs font-medium", change_color(@change_type)]}>
@@ -444,7 +442,7 @@ defmodule KithWeb.KithUI do
       ]}
     >
       <div class={[
-        "flex items-center justify-center rounded-full bg-[var(--color-accent-subtle)] mb-5",
+        "empty-icon flex items-center justify-center bg-[var(--color-accent-subtle)] mb-5",
         @size == :compact && "size-10",
         @size == :default && "size-16"
       ]}>

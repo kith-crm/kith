@@ -990,7 +990,7 @@ defmodule KithWeb.UI do
       {@rest}
     >
       <div :if={@header != []} class="px-5 py-4 border-b border-[var(--color-border-subtle)]">
-        <div class="font-semibold text-[var(--color-text-primary)]">
+        <div class="card-heading text-[var(--color-text-primary)]">
           {render_slot(@header)}
         </div>
       </div>
@@ -1208,7 +1208,7 @@ defmodule KithWeb.UI do
         <.icon name="hero-funnel-mini" class="size-3 opacity-50" /> Filter
         <span
           :if={MapSet.size(@active_filters) > 0}
-          class="bg-[var(--color-accent)] text-white text-[10px] rounded-full size-4 inline-flex items-center justify-center"
+          class="bg-[var(--color-accent)] text-[var(--color-accent-foreground)] text-[10px] rounded-full size-4 inline-flex items-center justify-center"
         >
           {MapSet.size(@active_filters)}
         </span>
@@ -1240,7 +1240,8 @@ defmodule KithWeb.UI do
             <span class={[
               "size-3.5 rounded border flex items-center justify-center text-[9px]",
               if(MapSet.member?(@active_filters, type),
-                do: "border-[var(--color-accent)] bg-[var(--color-accent)] text-white",
+                do:
+                  "border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-foreground)]",
                 else: "border-[var(--color-border)]"
               )
             ]}>

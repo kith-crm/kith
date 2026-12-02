@@ -43,8 +43,8 @@
     />
 
     <%!-- ========== HERO BANNER ========== --%>
-    <div class="bg-gradient-to-br from-[var(--color-accent-subtle)] to-amber-100 dark:from-amber-950/30 dark:to-amber-900/20 rounded-[var(--radius-lg)] p-5 lg:p-6 mb-4 relative border border-[var(--color-accent-subtle)]">
-      <div class="flex items-center gap-4 lg:gap-5">
+    <div class="profile-cover rounded-[var(--radius-lg)] p-5 lg:p-6 mb-4 relative border border-[var(--color-accent-subtle)]">
+      <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:flex lg:gap-5">
         <%!-- Avatar with change overlay --%>
         <div class="relative group shrink-0">
           <KithUI.avatar
@@ -173,7 +173,6 @@
             class="text-sm text-[var(--color-text-secondary)] mt-0.5"
           >
             {@contact.occupation}<span :if={@contact.occupation && @contact.company}> at </span>{@contact.company}
-            <span :if={@contact.occupation || @contact.company}>&middot; </span>
           </p>
 
           <%!-- Tags + status badges --%>
@@ -195,12 +194,13 @@
 
         <%!-- Actions --%>
         <%= if can?(assigns, :update, :contact) do %>
-          <div class="flex gap-2 self-start">
+          <div class="col-span-2 flex gap-2 sm:self-start">
             <UI.button variant="secondary" size="sm" navigate={~p"/contacts/#{@contact.id}/edit"}>
               Edit
             </UI.button>
             <div x-data="{ open: false }" class="relative">
               <button
+                aria-label="Contact actions"
                 @click="open = !open"
                 class="inline-flex items-center justify-center size-8 rounded-[var(--radius-md)] bg-white/60 dark:bg-white/10 text-[var(--color-text-secondary)] hover:bg-white/80 dark:hover:bg-white/20 transition-colors cursor-pointer"
               >
